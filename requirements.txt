@@ -1,0 +1,18 @@
+from kafka import KafkaConsumer
+import json
+
+balances = {"A": 1000, "B": 1000}
+
+consumer = KafkaConsumer(
+    "ledger",
+    bootstrap_servers="kafka:9092",
+    value_deserializer=lambda x: json.loads(x.decode())
+)
+
+for msg in consumer:
+    tx = msg.value["payload"]
+
+    balances[tx["from"]] -= tx["amount"]
+    balances[tx["to"]] += tx["amount"]
+
+    print("ledger:", balances)
